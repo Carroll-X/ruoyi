@@ -88,7 +88,7 @@ export default {
         password: [
           { required: true, trigger: "blur", message: "请输入您的密码" }
         ],
-        code: [{ required: true, trigger: "change", message: "请输入验证码" }]
+        code: []
       },
       loading: false,
       // 验证码开关
@@ -141,9 +141,15 @@ export default {
           } else {
             Cookies.remove("username")
             Cookies.remove("password")
-            Cookies.remove('rememberMe')
+            Cookies.remove("rememberMe")
           }
-          this.$store.dispatch("Login", this.loginForm).then(() => {
+          let loginData = { 
+            username: this.loginForm.username, 
+            password: this.loginForm.password,
+            code: this.loginForm.code,
+            uuid: this.loginForm.uuid
+          }
+          this.$store.dispatch("Login", loginData).then(() => {
             this.$router.push({ path: this.redirect || "/" }).catch(()=>{})
           }).catch(() => {
             this.loading = false
