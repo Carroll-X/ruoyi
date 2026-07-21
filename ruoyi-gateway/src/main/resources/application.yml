@@ -12,12 +12,10 @@ spring:
           uri: http://localhost:9201
           predicates:
             - Path=/system/**
-          filters:
-            - StripPrefix=1
         - id: ruoyi-gen
           uri: http://localhost:9202
           predicates:
-            - Path=/code/**
+            - Path=/gen/**
           filters:
             - StripPrefix=1
         - id: ruoyi-job

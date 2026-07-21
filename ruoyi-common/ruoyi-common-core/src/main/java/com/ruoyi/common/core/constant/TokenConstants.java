@@ -14,7 +14,8 @@ public class TokenConstants
 
     /**
      * 令牌秘钥
+     * HS512算法要求密钥至少512位(64字节)，确保签名验证通过
      */
-    public final static String SECRET = "abcdefghijklmnopqrstuvwxyz";
+    public final static String SECRET = "ruoyi-secret-key-20260721-abcdefghijklmnopqrstuvwxyz1234567890";
 
 }

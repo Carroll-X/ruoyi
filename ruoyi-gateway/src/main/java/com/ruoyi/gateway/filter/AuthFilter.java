@@ -19,6 +19,7 @@ import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.redis.service.RedisService;
 import com.ruoyi.gateway.config.properties.IgnoreWhiteProperties;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import reactor.core.publisher.Mono;
 
 /**
@@ -56,7 +57,16 @@ public class AuthFilter implements GlobalFilter, Ordered
         {
             return unauthorizedResponse(exchange, "令牌不能为空");
         }
-        Claims claims = JwtUtils.parseToken(token);
+        Claims claims;
+        try
+        {
+            claims = JwtUtils.parseToken(token);
+        }
+        catch (JwtException e)
+        {
+            log.warn("[鉴权异常处理]请求路径:{},JWT解析异常:{}", url, e.getMessage());
+            return unauthorizedResponse(exchange, "令牌已过期或验证不正确！");
+        }
         if (claims == null)
         {
             return unauthorizedResponse(exchange, "令牌已过期或验证不正确！");
