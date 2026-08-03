@@ -41,6 +41,7 @@ security:
       - /system/notice
   ignore:
     whites:
+      - /code
       - /auth/logout
       - /auth/login
       - /auth/register

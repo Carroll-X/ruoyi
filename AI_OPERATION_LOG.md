@@ -217,3 +217,133 @@ this.$store.dispatch("Login", loginData)
 2. 修改前端代码后需要刷新浏览器页面
 3. 生产环境建议启用验证码功能
 4. 生产环境建议启用前端密码加密传输
+
+---
+
+### 2026-07-31
+
+#### 操作7：修复 Anime.js 示例页面抖动问题
+
+**问题**: Anime.js 示例页面（Timeline、Draggable、SVG、Text、Utilities、Easings）存在动画抖动、跳帧现象。
+
+**根因分析**:
+1. **transition 与 requestAnimationFrame 冲突**: 同时使用 CSS transition 和 requestAnimationFrame 会导致动画叠加和冲突
+2. **频繁响应式更新**: 在 requestAnimationFrame 回调中频繁修改 Vue 响应式数据，导致大量 DOM 重渲染
+3. **缺少 will-change 属性**: 动画元素没有声明 will-change，浏览器无法提前优化
+4. **setTimeout 替代 requestAnimationFrame**: 部分动画使用 setTimeout 调度，时序不稳定
+
+**修复策略**:
+1. 移除与 requestAnimationFrame 冲突的 transition 属性
+2. 添加 will-change 属性提升浏览器渲染性能
+3. 使用缓存 DOM 引用直接操作样式，绕过 Vue 响应式系统
+4. 使用 requestAnimationFrame 节流事件处理（如拖拽）
+5. 使用累积时间替代 Date.now() 计算进度，确保帧间一致性
+6. 减少响应式数据更新频率，只在关键状态变化时更新
+
+**修改文件**:
+
+| 文件 | 修改内容 |
+|------|----------|
+| [timeline/index.vue](file:///Users/zhouyuxi/RouYi/ruoyi-ui/src/views/animejs/timeline/index.vue) | 移除 transition，添加 will-change，缓存 DOM 引用，优化动画循环 |
+| [draggable/index.vue](file:///Users/zhouyuxi/RouYi/ruoyi-ui/src/views/animejs/draggable/index.vue) | 移除 transition，添加 will-change，使用 rAF 节流拖拽事件 |
+| [svg/index.vue](file:///Users/zhouyuxi/RouYi/ruoyi-ui/src/views/animejs/svg/index.vue) | 移除 transition，添加 will-change，优化时间计算方式 |
+| [text/index.vue](file:///Users/zhouyuxi/RouYi/ruoyi-ui/src/views/animejs/text/index.vue) | 添加 will-change，清理 rAF 资源 |
+| [utilities/index.vue](file:///Users/zhouyuxi/RouYi/ruoyi-ui/src/views/animejs/utilities/index.vue) | 移除多个 transition，添加 will-change |
+| [easings/index.vue](file:///Users/zhouyuxi/RouYi/ruoyi-ui/src/views/animejs/easings/index.vue) | 为动画元素添加 will-change 属性 |
+
+**具体优化细节**:
+
+1. **Timeline 页面**:
+   - 将 `boxStates` 改为 `_boxStates`（非响应式），直接操作避免触发 Vue 更新
+   - 缓存 DOM 引用到 `_domRefs`，减少 `this.$refs` 查询开销
+   - 进度更新取整判断，避免每帧触发响应式更新
+   - 关键状态变化（如阶段切换）才更新响应式数据
+
+2. **Draggable 页面**:
+   - 使用 `requestAnimationFrame` 节流 mousemove 事件
+   - 拖拽更新批量执行，减少响应式更新次数
+
+3. **SVG 页面**:
+   - 使用累积时间 + deltaTime 替代 Date.now()，避免时间跳变
+   - 保留 requestAnimationFrame 持续调度，移除 transition 依赖
+
+---
+
+## 性能优化最佳实践总结
+
+1. **单一动画机制**: 选择 CSS transition 或 JavaScript requestAnimationFrame 其中一种，不要混用
+2. **声明 will-change**: 对动画元素提前声明 `will-change: transform, opacity`
+3. **直接 DOM 操作**: 在高频动画中，使用缓存的 DOM 引用直接操作样式
+4. **事件节流**: 使用 requestAnimationFrame 节流高频事件（如 mousemove、scroll）
+5. **减少响应式更新**: 只在必要时更新 Vue 响应式数据，使用非响应式对象记录动画中间状态
+
+---
+
+### 2026-07-31
+
+#### 操作8：添加 Anime.js 缺失示例模块
+
+**需求**: 将 Anime.js 文档中所有示例都添加到项目中，包括之前缺失的模块。
+
+**新增模块**:
+
+| 模块 | 页面路径 | 功能描述 |
+|------|----------|----------|
+| Animatable | [animatable/index.vue](file:///Users/zhouyuxi/RouYi/ruoyi-ui/src/views/animejs/animatable/index.vue) | 鼠标跟随、属性读取设置、批量属性动画、性能对比 |
+| Layout | [layout/index.vue](file:///Users/zhouyuxi/RouYi/ruoyi-ui/src/views/animejs/layout/index.vue) | 网格布局切换、列表/网格视图、交错布局、动态添加移除 |
+| Scope | [scope/index.vue](file:///Users/zhouyuxi/RouYi/ruoyi-ui/src/views/animejs/scope/index.vue) | 媒体查询响应、默认参数共享、根元素指定、批量回退 |
+| Events | [events/index.vue](file:///Users/zhouyuxi/RouYi/ruoyi-ui/src/views/animejs/events/index.vue) | 滚动触发动画、滚动进度同步、滚动进入/离开 |
+| WAAPI | [waapi/index.vue](file:///Users/zhouyuxi/RouYi/ruoyi-ui/src/views/animejs/waapi/index.vue) | 基础WAAPI、文字分解、关键帧、链式调用、性能对比 |
+| Engine | [engine/index.vue](file:///Users/zhouyuxi/RouYi/ruoyi-ui/src/views/animejs/engine/index.vue) | 速度控制、帧率控制、精度控制、后台暂停、时间单位、执行顺序 |
+| Adapters | [adapters/index.vue](file:///Users/zhouyuxi/RouYi/ruoyi-ui/src/views/animejs/adapters/index.vue) | Three.js适配器、Canvas适配器、自定义对象适配器、属性解析器 |
+
+**菜单更新**:
+- 更新 [animejs_full_menu.sql](file:///Users/zhouyuxi/RouYi/sql/animejs_full_menu.sql) 添加 7 个新菜单 (3090-3096)
+- 包含菜单授权配置
+
+**使用说明**:
+1. 执行 `sql/animejs_full_menu.sql` 导入菜单数据
+2. 重启系统服务和网关服务
+3. 清理 Redis 缓存
+4. 重新登录系统查看左侧 Anime.js 示例菜单
+
+**API 参考**:
+每个页面底部都包含 API 参考表格，展示对应模块的主要方法、参数和用法。
+
+---
+
+## Anime.js 完整示例模块总结
+
+### 已完成模块 (共 15 个)
+
+1. **FPS 参数** - 帧率控制参数示例
+2. **Timer 计时器** - 延迟、持续时间、循环等参数
+3. **Animation 动画** - CSS选择器、关键帧、缓动函数
+4. **Timeline 时间轴** - 多动画序列、时间控制和同步
+5. **Draggable 拖拽** - 拖拽方向、吸附、释放动画
+6. **SVG 动画** - morphTo、描边动画、路径运动
+7. **Text 文本** - splitText、scrambleText、打字机效果
+8. **Utilities 工具** - stagger()、$()、get()、set()
+9. **Easings 缓动** - 各种缓动函数效果
+10. **Animatable** - 可动画属性对象，高性能动画
+11. **Layout 布局** - 自动布局动画、网格切换
+12. **Scope 作用域** - 媒体查询响应、默认参数
+13. **Events 事件** - 滚动触发动画
+14. **WAAPI** - Web Animation API 高性能动画
+15. **Engine 引擎** - 全局参数控制
+16. **Adapters 适配器** - Three.js、自定义适配器
+
+### 核心特性覆盖
+
+- ✅ 基础动画 (animate, createTimer, createTimeline)
+- ✅ 属性动画 (transform, opacity, colors)
+- ✅ 时间控制 (delay, duration, loop, alternate)
+- ✅ 缓动函数 (ease in/out, elastic, back)
+- ✅ 交错动画 (stagger time/value)
+- ✅ SVG 动画 (morph, stroke, motion)
+- ✅ 文字动画 (split, scramble, typewriter)
+- ✅ 滚动触发 (onScroll)
+- ✅ Web Animation API (waapi.animate)
+- ✅ 引擎参数 (speed, fps, precision)
+- ✅ 适配器 (Three.js, custom)
+- ✅ 响应式设计 (Scope mediaQueries)
