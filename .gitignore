@@ -41,6 +41,10 @@ nbdist/
 *.xml.versionsBackup
 *.swp
 
+######################################################################
+# Development Tools (JDK, Maven, Nacos etc.)
+tools/
+
 !*/build/*.java
 !*/build/*.html
 !*/build/*.xml
